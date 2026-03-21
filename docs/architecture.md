@@ -1242,8 +1242,8 @@ Build-time flags control which SIMD code paths are compiled into the binary. Run
 │    Requires: C++17 compiler, CMake 3.21+, Python dev headers             │
 │                                                                          │
 │  Installation:                                                           │
-│    pip install rixdb              # gets pre-built wheel                 │
-│    pip install rixdb --no-binary  # forces source build                  │
+│    pip install rixdb                      # gets pre-built wheel         │
+│    pip install rixdb --no-binary rixdb    # forces source build          │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
