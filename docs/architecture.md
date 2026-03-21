@@ -1380,7 +1380,7 @@ Deliverables:
 - Scalar path preserved as reference for correctness tests
 - SIMD vs scalar output identity tests
 - mmap-backed vector store and metadata store
-- Cold load time under 100ms verified on 500K vector dataset (target — to be measured)
+- Cold load time under 100ms on 500K vector dataset (target — to be measured)
 - Query latency under 20ms at 100K vectors on CI hardware (target — to be measured)
 - Benchmark suite running in CI
 
