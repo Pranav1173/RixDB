@@ -23,10 +23,10 @@ Most local vector search options make you choose between simplicity and performa
 RixDB is built for the specific case of embedding-based retrieval inside a single Python process:
 
 - **Zero runtime dependencies.** Will ship as a single compiled `.so` / `.pyd`. Nothing to install beyond `pip install rix` once released.
-- **Fast cold load.** The index is memory-mapped. The OS page cache handles the rest. Load time does not scale with index size.
-- **SIMD-accelerated queries.** AVX-512, AVX2, SSE4.2, and NEON paths selected automatically at runtime based on CPU features.
-- **Incremental updates.** Insert and delete without rebuilding the entire index. Designed for indices that change frequently.
-- **Metadata-native.** Every vector carries structured metadata stored in a flat binary layout alongside the index. No separate lookup table.
+- **Fast cold load (design target).** The index is planned to be memory-mapped so the OS page cache handles most I/O, with load time largely independent of index size.
+- **SIMD-accelerated queries (planned).** Support for AVX-512, AVX2, SSE4.2, and NEON is intended, with code paths selected automatically at runtime based on CPU features.
+- **Incremental updates (planned).** The index is intended to support inserts and deletes without full rebuilds, optimized for indices that change frequently.
+- **Metadata-native (design goal).** The design calls for every vector to carry structured metadata stored in a flat binary layout alongside the index, avoiding a separate lookup table.
 
 ---
 
