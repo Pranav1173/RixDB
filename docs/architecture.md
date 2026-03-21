@@ -5,8 +5,7 @@
 > with Python bindings. Designed as a standalone, high-performance, embeddable vector database.
 > Fully usable by any project that needs fast local ANN search.
 >
-> No standalone code snippets. Short illustrative lines may appear inside architecture diagrams
-> to clarify API shape — these are design sketches, not executable examples.
+> No standalone code snippets. Short illustrative lines may appear inside architecture diagrams to clarify API shape — these are design sketches, not executable examples.
 
 ---
 
@@ -984,7 +983,7 @@ The C++ API mirrors the Python API but uses C++ types directly. It is documented
 │  PROFILE: "high_recall"                                                  │
 │    M=32, ef_construction=400, ef_search=100                              │
 │    For applications where recall is critical.                            │
-│    Target: Recall@10 ≥ 0.97, query latency <40ms, 2× RAM                 │
+│    Target: Recall@10 ≥ 0.97, query latency <80ms, 2× RAM                 │
 │                                                                          │
 │  PROFILE: "low_memory"                                                   │
 │    M=8, ef_construction=100, ef_search=30                                │
@@ -1089,7 +1088,7 @@ Every performance claim in this plan must be backed by a reproducible benchmark.
 
 ### CI Performance Gates
 
-Benchmarks run on every PR targeting main. A PR is blocked from merging if:
+After Phase B is complete and reference benchmarks have been established, CI performance gates will be enabled. At that point, benchmarks will run on every PR targeting `main`, and a PR will be blocked from merging if any of the following conditions hold:
 - Query latency P95 regresses more than 25% from the measured baseline on the 100K reference dataset
 - Recall@10 drops below 0.95 at default parameters
 - Cold load time exceeds 100ms for any dataset size
@@ -1385,7 +1384,7 @@ Deliverables:
 - Scalar path preserved as reference for correctness tests
 - SIMD vs scalar output identity tests
 - mmap-backed vector store and metadata store
-- Cold load time under 100ms verified on 500K vector dataset (target — to be measured)
+- Cold load time under 100ms on 500K vector dataset (target — to be measured)
 - Query latency under 20ms at 100K vectors on CI hardware (target — to be measured)
 - Benchmark suite running in CI
 
@@ -1534,7 +1533,7 @@ COLD OPEN
 
 ### Performance Targets Summary
 
-> Conservative design targets — none have been measured. These numbers are what the design *should* achieve, not what it *will* achieve. hnswlib (written by the paper authors) achieves ~4ms P95 at 100K vectors — matching that on a first attempt is not expected. This table will be updated with real numbers after Phase B.
+> Conservative design targets — none have been measured. RixDB is an initial implementation of HNSW with conservative performance expectations. These numbers are what the design *should* achieve, not what it *will* achieve. hnswlib (written by the paper authors) achieves ~4ms P95 at 100K vectors — matching that on a first attempt is not expected. This table will be updated with real numbers after Phase B.
 
 | Metric | Target | Condition |
 |---|---|---|
