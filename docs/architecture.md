@@ -5,7 +5,7 @@
 > with Python bindings. Designed as a standalone, high-performance, embeddable vector database.
 > Fully usable by any project that needs fast local ANN search.
 >
-> No code snippets. All examples are prose, tables, or ASCII architecture diagrams.
+> No standalone code snippets. Short illustrative lines may appear inside architecture diagrams to clarify API shape — these are design sketches, not executable examples.
 
 ---
 
