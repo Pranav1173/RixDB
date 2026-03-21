@@ -57,7 +57,7 @@ What is needed is a library that:
 
 - Has **zero runtime dependencies** — ships as a single compiled `.so` / `.pyd`
 - Loads an index in **under 100ms** regardless of size via memory mapping (target)
-- Performs ANN queries in **under 20ms** on indices up to 500K vectors (target)
+- Performs ANN queries in **under 20ms** on indices up to 100K vectors and **under 50ms** up to 500K vectors (target)
 - Supports **incremental updates** — insert and delete without full rebuilds
 - Carries **rich metadata** per vector — filepath, line ranges, symbol names, content hashes
 - Exposes a **clean Python API** via pybind11 that feels native to Python developers
