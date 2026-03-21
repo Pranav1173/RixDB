@@ -3,20 +3,20 @@
 > Fast, embeddable vector database for Python — written in C++.
 
 > ⚠️ **Pre-implementation.** RixDB is in active design — no C++ source exists yet. The code samples and API below reflect the planned design, not a working package. Follow the repo or watch releases to be notified when the first alpha is available.
-
-RixDB is a zero-dependency, SIMD-accelerated vector index with memory-mapped persistence and a clean Python API. It is designed to be embedded directly inside your application — no server, no daemon, no configuration overhead.
-
+ 
+RixDB is intended to be a zero-dependency, SIMD-accelerated vector index with memory-mapped persistence and a clean Python API. It is designed to be embedded directly inside your application — no server, no daemon, no configuration overhead.
+ 
 ```python
 # Planned API — not yet functional
 import rix
-
+ 
 db = rix.Index.open_or_create(dim=768, metric="cosine", path="./index")
 db.upsert(ids, vectors, metadata)
 results = db.search(query_vector, top_k=8)
 ```
-
+ 
 > RixDB is a ground-up implementation of HNSW-based vector search, built to understand the internals rather than wrap an existing library. It prioritizes correctness, clean API design, and the specific feature set needed for local embedding retrieval — not raw benchmark numbers.
-
+ 
 ---
 
 ## Why RixDB
@@ -25,11 +25,11 @@ Most local vector search options make you choose between simplicity and performa
 
 RixDB is built for the specific case of embedding-based retrieval inside a single Python process:
 
-- **Zero runtime dependencies.** Will ship as a single compiled `.so` / `.pyd`. Nothing to install beyond `pip install rixdb` once released.
-- **Fast cold load.** The index is memory-mapped. The OS page cache handles the rest. Load time does not scale with index size.
-- **SIMD-accelerated queries.** AVX-512, AVX2, SSE4.2, and NEON paths selected automatically at runtime based on CPU features.
-- **Incremental updates.** Insert and delete without rebuilding the entire index. Designed for indices that change frequently.
-- **Metadata-native.** Every vector carries structured metadata stored in a flat binary layout alongside the index. No separate lookup table.
+- **Zero runtime dependencies.** Will ship as a single compiled `.so` / `.pyd`. Nothing to install beyond `pip install rix` once released.
+- **Fast cold load (design target).** The index is planned to be memory-mapped so the OS page cache handles most I/O, with load time largely independent of index size.
+- **SIMD-accelerated queries (planned).** Support for AVX-512, AVX2, SSE4.2, and NEON is intended, with code paths selected automatically at runtime based on CPU features.
+- **Incremental updates (planned).** The index is intended to support inserts and deletes without full rebuilds, optimized for indices that change frequently.
+- **Metadata-native (design goal).** The design calls for every vector to carry structured metadata stored in a flat binary layout alongside the index, avoiding a separate lookup table.
 
 ---
 
@@ -193,7 +193,7 @@ params = rix.profiles.fast_build
 
 ## Benchmarks
 
-> **Note — RixDB is not yet implemented.** The numbers below are conservative design targets, not measured results. RixDB is a first-principles implementation by someone new to systems programming — these targets reflect what a correct, well-optimized implementation of HNSW with AVX2 SIMD and mmap persistence *should* be able to achieve, not what has been verified. Benchmarks will be measured and published after Phase B is complete. Until then, treat all numbers here as aspirational.
+> **Note — RixDB is not yet implemented.** The numbers below are conservative design targets, not measured results. RixDB is an initial, first-principles implementation — these targets reflect what a correct, well-optimized implementation of HNSW with AVX2 SIMD and mmap persistence *should* be able to achieve, not what has been verified. Benchmarks will be measured and published after Phase B is complete. Until then, treat all numbers here as aspirational.
 
 Design targets on a mid-range developer laptop (Intel Core i7, AVX2, no GPU).
 Index dimension: 768. Metric: cosine. Default parameters (M=16, ef\_search=50).
@@ -208,7 +208,7 @@ Feature comparison with alternatives (competitor numbers are from their publishe
 
 | Library | Query P95 | Cold Load | Incremental Updates | Metadata |
 |---|---|---|---|---|
-| **RixDB** (target) | **< 20ms @100K / < 50ms @500K** | **< 100ms** | **✓** | **✓** |
+| **RixDB** (target) | **< 20ms** | **< 100ms** | **✓** | **✓** |
 | ChromaDB | ~25ms | ~400ms | ✓ | ✓ |
 | hnswlib | ~4ms | ~180ms | ✗ | ✗ |
 | FAISS (IVF) | ~3ms | ~200ms | ✗ | ✗ |
@@ -239,7 +239,7 @@ Requirements (planned): C++17 compiler (GCC 10+, Clang 12+, MSVC 2019+), CMake 3
 
 ```
 git clone https://github.com/Pranav1173/RixDB
-cd rixdb
+cd RixDB
 pip install -e ".[dev]"
 ```
 
