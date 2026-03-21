@@ -201,7 +201,7 @@ Feature comparison with alternatives (competitor numbers are from their publishe
 
 | Library | Query P95 | Cold Load | Incremental Updates | Metadata |
 |---|---|---|---|---|
-| **RixDB** (target) | **< 20ms** | **< 100ms** | **✓** | **✓** |
+| **RixDB** (target) | **< 50ms** | **< 100ms** | **✓** | **✓** |
 | ChromaDB | ~25ms | ~400ms | ✓ | ✓ |
 | hnswlib | ~4ms | ~180ms | ✗ | ✗ |
 | FAISS (IVF) | ~3ms | ~200ms | ✗ | ✗ |
