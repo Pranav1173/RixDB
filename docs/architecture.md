@@ -974,7 +974,7 @@ The C++ API mirrors the Python API but uses C++ types directly. It is documented
 │  PROFILE: "code_retrieval_default"                                       │
 │    M=16, ef_construction=200, ef_search=50                               │
 │    Good balance for 10K–500K code chunks.                                │
-│    Target: Recall@10 ≥ 0.95, query latency <20ms                         │
+│    Target: Recall@10 ≥ 0.95, query latency <50ms                         │
 │                                                                          │
 │  PROFILE: "high_recall"                                                  │
 │    M=32, ef_construction=400, ef_search=100                              │
