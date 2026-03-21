@@ -90,9 +90,11 @@ It is designed to be the retrieval engine inside any local Python application. T
 | **Benchmark-driven** | No performance claim without a reproducible benchmark proving it |
 | **Single-writer, many-reader** | Concurrency model kept simple and safe: one writer at a time, reads always safe |
 
-### Success Criteria
+### Design Targets
 
-Query latency under 5ms at 100K vectors on a mid-range developer laptop. Cold load time under 50ms for any index size. Recall@10 above 0.95 at default settings. Incremental insert and delete without full index rebuild. Pre-built wheels available on PyPI for Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64, and Windows x86_64. Automatic fallback to scalar path when SIMD is unavailable.
+These are conservative engineering targets, not measured results. RixDB is a first-principles implementation — these numbers reflect what a correct HNSW implementation with AVX2 SIMD and mmap persistence should be able to achieve. Verified benchmarks will replace these once Phase B is complete.
+
+Query latency under 20ms at 100K vectors on a mid-range developer laptop (conservative — hnswlib achieves ~4ms; matching that on a first implementation is not expected). Cold load time under 100ms for any index size (mmap makes this highly achievable). Recall@10 above 0.95 at default settings (this is algorithm-determined, not implementation-determined — achievable at any quality level). Incremental insert and delete without full index rebuild. Pre-built wheels available on PyPI for Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64, and Windows x86_64.
 
 ---
 
@@ -841,20 +843,26 @@ The Python API should feel like it was designed for Python, not like a thin wrap
 │  CLASS  rix.Index                                                        │
 │  ─────────────────────────────────────────────────────────────────────   │
 │                                                                          │
-│  CONSTRUCTION                                                            │
-│    Index(dim, metric, path, params)                                      │
+│  Index objects are never constructed directly. Always use one of the     │
+│  three class methods below. The constructor is private.                  │
+│                                                                          │
+│  CLASS METHODS  (entry points for creating or opening an index)          │
+│    Index.create(dim, metric, path, params) → Index                       │
 │      dim:     int      vector dimensionality (required)                  │
 │      metric:  str      "cosine" | "l2" | "ip"  (default: "cosine")       │
 │      path:    str      directory path for persistence files              │
 │      params:  dict     optional HNSW tuning overrides                    │
-│                                                                          │
-│  CLASS METHODS                                                           │
-│    Index.create(dim, metric, path, params) → Index                       │
 │      Creates a new empty index. Fails if files already exist.            │
+│                                                                          │
 │    Index.open(path) → Index                                              │
+│      path:    str      directory path containing existing index files    │
 │      Opens existing index. Reads metric and dim from manifest.           │
+│      Fails with IndexNotFound if path does not contain a valid index.    │
+│                                                                          │
 │    Index.open_or_create(dim, metric, path, params) → Index               │
-│      Opens if exists, creates if not. The most convenient entry point.   │
+│      Opens if a valid index exists at path, creates one if not.          │
+│      The most convenient entry point for application code.               │
+│      dim, metric, params only used when creating — ignored on open.      │
 │                                                                          │
 │  WRITE METHODS                                                           │
 │    upsert(ids, vectors, metadata) → int                                  │
@@ -883,7 +891,10 @@ The Python API should feel like it was designed for Python, not like a thin wrap
 │                                                                          │
 │    search_batch(vectors, top_k, ef_search) → list[list[SearchResult]]    │
 │      vectors:   np.ndarray[float32]   shape (n, dim)                     │
+│      top_k:     int                   results per query (default: 10)    │
+│      ef_search: int                   candidate pool (default: 50)       │
 │      Parallel batch search using thread pool.                            │
+│      Returns one result list per input query vector.                     │
 │                                                                          │
 │    get(ids) → list[dict | None]                                          │
 │      Fetch metadata for specific IDs without ANN search.                 │
@@ -960,20 +971,20 @@ The C++ API mirrors the Python API but uses C++ types directly. It is documented
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  TUNING PROFILES                                                         │
 │                                                                          │
-│  PROFILE: "code_retrieval_default"                                               │
+│  PROFILE: "code_retrieval_default"                                       │
 │    M=16, ef_construction=200, ef_search=50                               │
 │    Good balance for 10K–500K code chunks.                                │
-│    Recall@10 ≈ 0.97, query latency <5ms                                  │
+│    Target: Recall@10 ≥ 0.95, query latency <20ms                         │
 │                                                                          │
 │  PROFILE: "high_recall"                                                  │
 │    M=32, ef_construction=400, ef_search=100                              │
 │    For applications where recall is critical.                            │
-│    Recall@10 ≈ 0.99, query latency ~10ms, 2× RAM                         │
+│    Target: Recall@10 ≥ 0.97, query latency <40ms, 2× RAM                 │
 │                                                                          │
 │  PROFILE: "low_memory"                                                   │
 │    M=8, ef_construction=100, ef_search=30                                │
 │    For resource-constrained environments.                                │
-│    Recall@10 ≈ 0.92, query latency ~2ms, 0.5× RAM                        │
+│    Target: Recall@10 ≥ 0.93, query latency <10ms, 0.5× RAM               │
 │                                                                          │
 │  PROFILE: "fast_build"                                                   │
 │    M=16, ef_construction=100, ef_search=50                               │
@@ -1017,7 +1028,7 @@ A tombstoned ID is never returned by search. The tombstone set is checked before
 
 ### Why Benchmarking Is First-Class
 
-Every performance claim in this plan must be backed by a reproducible benchmark. The benchmark suite is part of the repository, not an afterthought. Claims like "under 5ms query latency" and "under 50ms cold load" are commitments, not aspirations, and the CI pipeline runs benchmarks to catch regressions.
+Every performance claim in this plan must be backed by a reproducible benchmark. The benchmark suite is part of the repository, not an afterthought. These are design targets. Once Phase B is complete and benchmarks are measured, the CI pipeline will run them on every PR to catch regressions.
 
 ### Benchmark Dimensions
 
@@ -1074,7 +1085,7 @@ Every performance claim in this plan must be backed by a reproducible benchmark.
 ### CI Performance Gates
 
 Benchmarks run on every PR targeting main. A PR is blocked from merging if:
-- Query latency P95 regresses more than 10% from the baseline on the 100K reference dataset
+- Query latency P95 regresses more than 25% from the measured baseline on the 100K reference dataset
 - Recall@10 drops below 0.95 at default parameters
 - Cold load time exceeds 100ms for any dataset size
 
@@ -1407,7 +1418,7 @@ Deliverables:
 - Thread safety tests (concurrent reads, write-then-read)
 - Batch insert throughput benchmark
 
-Milestone: index build time for 100K vectors under 30 seconds on a 4-core machine.
+Milestone: index build time for 100K vectors under 5 minutes on a 4-core machine.
 
 ---
 
@@ -1512,17 +1523,19 @@ INCREMENTAL UPDATE  (application startup pattern)
 
 COLD OPEN
   db = rix.Index.open(path)
-  → mmap open (< 50ms) → manifest parse → registry rebuild
+  → mmap open (< 100ms) → manifest parse → registry rebuild
   → Ready for queries immediately
 ```
 
 ### Performance Targets Summary
 
+> Conservative design targets — none have been measured. RixDB is a first implementation of HNSW by someone new to systems programming. These numbers are what the design *should* achieve, not what it *will* achieve. hnswlib (written by the paper authors) achieves ~4ms P95 at 100K vectors — matching that on a first attempt is not expected. This table will be updated with real numbers after Phase B.
+
 | Metric | Target | Condition |
 |---|---|---|
-| Query latency P95 | < 5ms | 100K vectors, 768 dim, ef_search=50 |
-| Cold load time | < 50ms | Any index size |
-| Build throughput | > 5K vectors/sec | Single thread, 768 dim |
+| Query latency P95 | < 20ms | 100K vectors, 768 dim, ef_search=50 |
+| Cold load time | < 100ms | Any index size |
+| Build throughput | > 1K vectors/sec | Single thread, 768 dim |
 | Recall@10 | ≥ 0.95 | Default parameters (M=16, ef_construction=200) |
-| Incremental update | < 5 sec | Typical diff of < 50 changed source files |
-| Compaction (100K) | < 30 sec | Full rebuild of 100K vector index |
+| Incremental update | < 30 sec | Typical diff of < 50 changed source files |
+| Compaction (100K) | < 5 min | Full rebuild of 100K vector index |
