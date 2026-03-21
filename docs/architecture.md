@@ -56,8 +56,8 @@ Existing vector database solutions for local Python applications have a clear ga
 What is needed is a library that:
 
 - Has **zero runtime dependencies** — ships as a single compiled `.so` / `.pyd`
-- Loads an index in **under 50ms** regardless of size via memory mapping
-- Performs ANN queries in **under 5ms** on indices up to 500K vectors
+- Loads an index in **under 100ms** regardless of size via memory mapping (target)
+- Performs ANN queries in **under 20ms** on indices up to 500K vectors (target)
 - Supports **incremental updates** — insert and delete without full rebuilds
 - Carries **rich metadata** per vector — filepath, line ranges, symbol names, content hashes
 - Exposes a **clean Python API** via pybind11 that feels native to Python developers
@@ -83,7 +83,7 @@ It is designed to be the retrieval engine inside any local Python application. T
 |---|---|
 | **Correct before fast** | Scalar implementation first, fully tested, then SIMD optimization layered on top |
 | **Zero runtime deps** | The compiled extension imports with no shared library requirements beyond libc/libc++ |
-| **mmap-first** | Index lives on disk, mapped into memory — OS page cache manages RAM, cold loads under 50ms |
+| **mmap-first** | Index lives on disk, mapped into memory — OS page cache manages RAM, cold loads under 100ms (target) |
 | **Incremental by design** | Insert and delete are first-class operations, not afterthoughts |
 | **Metadata-native** | Every vector carries structured metadata — not a separate lookup table |
 | **Python-first API** | pybind11 bindings designed to feel idiomatic from the Python side |
@@ -101,73 +101,73 @@ Query latency under 20ms at 100K vectors on a mid-range developer laptop (conser
 ## 3. Full System Architecture
 
 ```
-╔═══════════════════════════════════════════════════════════════════════════════╗
-║                            RIXDB LIBRARY BOUNDARY                             ║
-║                                                                               ║
-║  ┌─────────────────────────────────────────────────────────────────────────┐  ║
-║  │                        PYTHON CONSUMER                                  │  ║
-║  │                                                                         │  ║
-║  │   import rix                                                            │  ║
-║  │   db = rix.Index(dim=768, metric="cosine", path="./my_index")      │  ║
-║  │   db.upsert(ids, vectors, metadata)                                     │  ║
-║  │   results = db.search(query_vector, top_k=8)                            │  ║
-║  └──────────────────────────────────┬──────────────────────────────────────┘  ║
-║                                     │  Python objects (numpy arrays, dicts)   ║
-║                                     ▼                                         ║
-║  ┌─────────────────────────────────────────────────────────────────────────┐  ║
-║  │                     PYBIND11 BINDING LAYER                              │  ║
-║  │                                                                         │  ║
-║  │   bindings.cpp                                                          │  ║
-║  │   • numpy array → raw float32* pointer (zero-copy where possible)       │  ║
-║  │   • Python dict → MetadataRecord C++ struct                             │  ║
-║  │   • C++ exceptions → Python exceptions with clean messages              │  ║
-║  │   • GIL release during long operations (indexing, batch search)         │  ║
-║  └──────────────────────────────────┬──────────────────────────────────────┘  ║
-║                                     │  raw C++ types                          ║
-║                                     ▼                                         ║
-║  ┌─────────────────────────────────────────────────────────────────────────┐  ║
-║  │                          CORE ENGINE                                    │  ║
-║  │                                                                         │  ║
-║  │  ┌──────────────────────┐    ┌──────────────────────────────────────┐   │  ║
-║  │  │   HNSW INDEX         │    │   SIMD DISTANCE KERNEL               │   │  ║
-║  │  │                      │    │                                      │   │  ║
-║  │  │  Graph construction  │    │  Runtime CPU feature detection       │   │  ║
-║  │  │  Greedy search       │◄───│  AVX-512 / AVX2 / SSE4.2 / NEON      │   │  ║
-║  │  │  Layer management    │    │  Scalar fallback                     │   │  ║
-║  │  │  Entry point mgmt    │    │  Cosine + L2 + inner product         │   │  ║
-║  │  └──────────────────────┘    └──────────────────────────────────────┘   │  ║
-║  │                                                                         │  ║
-║  │  ┌──────────────────────┐    ┌──────────────────────────────────────┐   │  ║
-║  │  │  VECTOR STORE        │    │  METADATA STORE                      │   │  ║
-║  │  │                      │    │                                      │   │  ║
-║  │  │  Flat contiguous     │    │  Fixed-width binary records          │   │  ║
-║  │  │  float32 array       │    │  String pool with offsets            │   │  ║
-║  │  │  mmap'd from disk    │    │  O(1) lookup by internal ID          │   │  ║
-║  │  │  Cache-line aligned  │    │  mmap'd from disk                    │   │  ║
-║  │  └──────────────────────┘    └──────────────────────────────────────┘   │  ║
-║  │                                                                         │  ║
-║  │  ┌──────────────────────┐    ┌──────────────────────────────────────┐   │  ║
-║  │  │  INCREMENTAL UPDATE  │    │  CONCURRENCY MANAGER                 │   │  ║
-║  │  │  ENGINE              │    │                                      │   │  ║
-║  │  │                      │    │  Single-writer lock                  │   │  ║
-║  │  │  Insert pipeline     │    │  Lock-free reads via versioned ptr   │   │  ║
-║  │  │  Tombstone deletes   │    │  GIL release for batch ops           │   │  ║
-║  │  │  Compaction trigger  │    │  Thread pool for parallel indexing   │   │  ║
-║  │  └──────────────────────┘    └──────────────────────────────────────┘   │  ║
-║  └─────────────────────────────────────────────────────────────────────────┘  ║
-║                                     │                                         ║
-║                                     ▼                                         ║
-║  ┌─────────────────────────────────────────────────────────────────────────┐  ║
-║  │                      PERSISTENCE LAYER                                  │  ║
-║  │                                                                         │  ║
-║  │   index.hnsw     HNSW graph structure + raw float32 vectors             │  ║
-║  │   index.meta     Metadata records + string pool                         │  ║
-║  │   index.tombstone  Deleted IDs awaiting compaction                      │  ║
-║  │   index.manifest   Version, dimensions, metric, record counts           │  ║
-║  │                                                                         │  ║
-║  │   All files memory-mapped. Atomic saves via .tmp + rename.              │  ║
-║  └─────────────────────────────────────────────────────────────────────────┘  ║
-╚═══════════════════════════════════════════════════════════════════════════════╝
+╔════════════════════════════════════════════════════════════════════════════════════╗
+║                            RIXDB LIBRARY BOUNDARY                                  ║
+║                                                                                    ║
+║  ┌──────────────────────────────────────────────────────────────────────────────┐  ║
+║  │                        PYTHON CONSUMER                                       │  ║
+║  │                                                                              │  ║
+║  │   import rix                                                                 │  ║
+║  │   db = rix.Index.open_or_create(dim=768, metric="cosine", path="./my_index") │  ║
+║  │   db.upsert(ids, vectors, metadata)                                          │  ║
+║  │   results = db.search(query_vector, top_k=8)                                 │  ║
+║  └──────────────────────────────────┬───────────────────────────────────────────┘  ║
+║                                     │  Python objects (numpy arrays, dicts)        ║
+║                                     ▼                                              ║
+║  ┌─────────────────────────────────────────────────────────────────────────┐       ║
+║  │                     PYBIND11 BINDING LAYER                              │       ║
+║  │                                                                         │       ║
+║  │   bindings.cpp                                                          │       ║
+║  │   • numpy array → raw float32* pointer (zero-copy where possible)       │       ║
+║  │   • Python dict → MetadataRecord C++ struct                             │       ║
+║  │   • C++ exceptions → Python exceptions with clean messages              │       ║
+║  │   • GIL release during long operations (indexing, batch search)         │       ║
+║  └──────────────────────────────────┬──────────────────────────────────────┘       ║
+║                                     │  raw C++ types                               ║
+║                                     ▼                                              ║
+║  ┌─────────────────────────────────────────────────────────────────────────┐       ║
+║  │                          CORE ENGINE                                    │       ║
+║  │                                                                         │       ║
+║  │  ┌──────────────────────┐    ┌──────────────────────────────────────┐   │       ║
+║  │  │   HNSW INDEX         │    │   SIMD DISTANCE KERNEL               │   │       ║
+║  │  │                      │    │                                      │   │       ║
+║  │  │  Graph construction  │    │  Runtime CPU feature detection       │   │       ║
+║  │  │  Greedy search       │◄───│  AVX-512 / AVX2 / SSE4.2 / NEON      │   │       ║
+║  │  │  Layer management    │    │  Scalar fallback                     │   │       ║
+║  │  │  Entry point mgmt    │    │  Cosine + L2 + inner product         │   │       ║
+║  │  └──────────────────────┘    └──────────────────────────────────────┘   │       ║
+║  │                                                                         │       ║
+║  │  ┌──────────────────────┐    ┌──────────────────────────────────────┐   │       ║
+║  │  │  VECTOR STORE        │    │  METADATA STORE                      │   │       ║
+║  │  │                      │    │                                      │   │       ║
+║  │  │  Flat contiguous     │    │  Fixed-width binary records          │   │       ║
+║  │  │  float32 array       │    │  String pool with offsets            │   │       ║
+║  │  │  mmap'd from disk    │    │  O(1) lookup by internal ID          │   │       ║
+║  │  │  Cache-line aligned  │    │  mmap'd from disk                    │   │       ║
+║  │  └──────────────────────┘    └──────────────────────────────────────┘   │       ║
+║  │                                                                         │       ║
+║  │  ┌──────────────────────┐    ┌──────────────────────────────────────┐   │       ║
+║  │  │  INCREMENTAL UPDATE  │    │  CONCURRENCY MANAGER                 │   │       ║
+║  │  │  ENGINE              │    │                                      │   │       ║
+║  │  │                      │    │  Single-writer lock                  │   │       ║
+║  │  │  Insert pipeline     │    │  Lock-free reads via versioned ptr   │   │       ║
+║  │  │  Tombstone deletes   │    │  GIL release for batch ops           │   │       ║
+║  │  │  Compaction trigger  │    │  Thread pool for parallel indexing   │   │       ║
+║  │  └──────────────────────┘    └──────────────────────────────────────┘   │       ║
+║  └─────────────────────────────────────────────────────────────────────────┘       ║
+║                                     │                                              ║
+║                                     ▼                                              ║
+║  ┌─────────────────────────────────────────────────────────────────────────┐       ║
+║  │                      PERSISTENCE LAYER                                  │       ║
+║  │                                                                         │       ║
+║  │   index.hnsw     HNSW graph structure + raw float32 vectors             │       ║
+║  │   index.meta     Metadata records + string pool                         │       ║
+║  │   index.tombstone  Deleted IDs awaiting compaction                      │       ║
+║  │   index.manifest   Version, dimensions, metric, record counts           │       ║
+║  │                                                                         │       ║
+║  │   All files memory-mapped. Atomic saves via .tmp + rename.              │       ║
+║  └─────────────────────────────────────────────────────────────────────────┘       ║
+╚════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
 ### Data Flow: Insert
@@ -577,7 +577,7 @@ When expanding candidates at layer 0 during search, multiple distance computatio
 │    Validate header magic and version                                     │
 │    Load manifest (small JSON, heap-allocated)                            │
 │    Rebuild ID registry from manifest string table                        │
-│    Total cold load time: <50ms regardless of file size                   │
+│    Target cold load time: <100ms regardless of file size                 │
 │    (OS page cache handles actual data loading lazily)                    │
 │                                                                          │
 │  GROW  (when capacity exceeded during insert)                            │
@@ -1380,8 +1380,8 @@ Deliverables:
 - Scalar path preserved as reference for correctness tests
 - SIMD vs scalar output identity tests
 - mmap-backed vector store and metadata store
-- Cold load time under 50ms verified on 500K vector dataset
-- Query latency under 5ms at 100K vectors on CI hardware
+- Cold load time under 100ms verified on 500K vector dataset (target — to be measured)
+- Query latency under 20ms at 100K vectors on CI hardware (target — to be measured)
 - Benchmark suite running in CI
 
 Milestone: performance targets met. Benchmarks run on every commit.
@@ -1465,7 +1465,7 @@ Large indices require proportional disk space. A 500K vector index at 768 dimens
 |---|---|---|
 | HNSW algorithm | Best recall/speed tradeoff, well-studied | IVF (better for >10M vectors, worse recall at small scale) |
 | Tombstone deletes | O(1) delete, compaction needed periodically | True graph repair (O(M×ef), complex, prone to bugs) |
-| mmap persistence | Sub-50ms cold load, OS manages memory | Custom memory allocator (more control, more bugs) |
+| mmap persistence | Fast cold load via mmap (target: <100ms), OS manages memory | Custom memory allocator (more control, more bugs) |
 | Single-writer model | Simple, safe, correct | Full concurrent writes (hnswlib approach, much harder) |
 | Post-search metadata filter | Simple, O(top_k) | Pre-filter (faster when filters are selective, much harder to implement) |
 | Fixed-width metadata records | O(1) lookup, simple layout | Variable-width (more flexible, harder to mmap safely) |

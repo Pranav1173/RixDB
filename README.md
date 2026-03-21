@@ -22,7 +22,7 @@ Most local vector search options make you choose between simplicity and performa
 
 RixDB is built for the specific case of embedding-based retrieval inside a single Python process:
 
-- **Zero runtime dependencies.** Ships as a single compiled `.so` / `.pyd`. Nothing to install beyond `pip install rix`.
+- **Zero runtime dependencies.** Will ship as a single compiled `.so` / `.pyd`. Nothing to install beyond `pip install rix` once released.
 - **Fast cold load.** The index is memory-mapped. The OS page cache handles the rest. Load time does not scale with index size.
 - **SIMD-accelerated queries.** AVX-512, AVX2, SSE4.2, and NEON paths selected automatically at runtime based on CPU features.
 - **Incremental updates.** Insert and delete without rebuilding the entire index. Designed for indices that change frequently.
@@ -32,11 +32,15 @@ RixDB is built for the specific case of embedding-based retrieval inside a singl
 
 ## Installation
 
+> **RixDB is not yet installable.** The package name `rix` is reserved on PyPI but contains only a placeholder. The sections below describe the planned installation experience once Phase A is complete.
+
+### Planned install (Phase E — production release)
+
 ```
 pip install rix
 ```
 
-Pre-built wheels are available for:
+Pre-built wheels are planned for:
 
 | Platform | Architecture |
 |---|---|
@@ -44,11 +48,13 @@ Pre-built wheels are available for:
 | macOS | x86\_64, arm64 |
 | Windows | x86\_64 |
 
-To build from source, a C++17 compiler and CMake 3.21+ are required.
+To build from source (once C++ implementation exists), a C++17 compiler and CMake 3.21+ will be required.
 
 ---
 
 ## Quick Start
+
+> **Not yet functional.** The following shows the planned API once Phase A is complete. The code samples reflect the final design, not the current state of the repository.
 
 ### Create and populate an index
 
@@ -220,7 +226,9 @@ Full architecture documentation is in [`docs/architecture.md`](docs/architecture
 
 ## Building From Source
 
-Requirements: C++17 compiler (GCC 10+, Clang 12+, MSVC 2019+), CMake 3.21+, Python 3.11+.
+> **Not yet possible.** No C++ source exists yet. The following describes the planned build process for when Phase A implementation begins.
+
+Requirements (planned): C++17 compiler (GCC 10+, Clang 12+, MSVC 2019+), CMake 3.21+, Python 3.11+.
 
 ```
 git clone https://github.com/Pranav1173/rixdb
