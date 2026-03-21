@@ -979,7 +979,7 @@ The C++ API mirrors the Python API but uses C++ types directly. It is documented
 │  PROFILE: "high_recall"                                                  │
 │    M=32, ef_construction=400, ef_search=100                              │
 │    For applications where recall is critical.                            │
-│    Target: Recall@10 ≥ 0.97, query latency <40ms, 2× RAM                 │
+│    Target: Recall@10 ≥ 0.97, query latency <80ms, 2× RAM                 │
 │                                                                          │
 │  PROFILE: "low_memory"                                                   │
 │    M=8, ef_construction=100, ef_search=30                                │
