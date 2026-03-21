@@ -186,7 +186,7 @@ params = rix.profiles.fast_build
 
 ## Benchmarks
 
-> **Note — RixDB is not yet implemented.** The numbers below are conservative design targets, not measured results. RixDB is a first-principles implementation by someone new to systems programming — these targets reflect what a correct, well-optimized implementation of HNSW with AVX2 SIMD and mmap persistence *should* be able to achieve, not what has been verified. Benchmarks will be measured and published after Phase B is complete. Until then, treat all numbers here as aspirational.
+> **Note — RixDB is not yet implemented.** The numbers below are conservative design targets, not measured results. RixDB is an initial, first-principles implementation — these targets reflect what a correct, well-optimized implementation of HNSW with AVX2 SIMD and mmap persistence *should* be able to achieve, not what has been verified. Benchmarks will be measured and published after Phase B is complete. Until then, treat all numbers here as aspirational.
 
 Design targets on a mid-range developer laptop (Intel Core i7, AVX2, no GPU).
 Index dimension: 768. Metric: cosine. Default parameters (M=16, ef\_search=50).
