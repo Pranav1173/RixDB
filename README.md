@@ -2,18 +2,21 @@
 
 > Fast, embeddable vector database for Python — written in C++.
 
+> ⚠️ **Pre-implementation.** RixDB is in active design — no C++ source exists yet. The code samples and API below reflect the planned design, not a working package. Follow the repo or watch releases to be notified when the first alpha is available.
+ 
 RixDB is a zero-dependency, SIMD-accelerated vector index with memory-mapped persistence and a clean Python API. It is designed to be embedded directly inside your application — no server, no daemon, no configuration overhead.
-
+ 
 ```python
+# Planned API — not yet functional
 import rix
-
+ 
 db = rix.Index.open_or_create(dim=768, metric="cosine", path="./index")
 db.upsert(ids, vectors, metadata)
 results = db.search(query_vector, top_k=8)
 ```
-
+ 
 > RixDB is a ground-up implementation of HNSW-based vector search, built to understand the internals rather than wrap an existing library. It prioritizes correctness, clean API design, and the specific feature set needed for local embedding retrieval — not raw benchmark numbers.
-
+ 
 ---
 
 ## Why RixDB
