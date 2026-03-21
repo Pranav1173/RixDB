@@ -240,7 +240,7 @@ pytest tests/python/
 
 ## Contributing
 
-Contributions are welcome. Please read [`contributing.md`](contributing.md) before opening a pull request.
+Contributions are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
 
 For significant changes — new features, API changes, algorithm modifications — open an issue first to discuss the design. The architecture document is the reference for all design decisions.
 
