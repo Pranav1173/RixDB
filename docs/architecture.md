@@ -1529,7 +1529,7 @@ COLD OPEN
 
 ### Performance Targets Summary
 
-> Conservative design targets — none have been measured. RixDB is a first implementation of HNSW by someone new to systems programming. These numbers are what the design *should* achieve, not what it *will* achieve. hnswlib (written by the paper authors) achieves ~4ms P95 at 100K vectors — matching that on a first attempt is not expected. This table will be updated with real numbers after Phase B.
+> Conservative design targets — none have been measured. RixDB is an initial implementation of HNSW with conservative performance expectations. These numbers are what the design *should* achieve, not what it *will* achieve. hnswlib (written by the paper authors) achieves ~4ms P95 at 100K vectors — matching that on a first attempt is not expected. This table will be updated with real numbers after Phase B.
 
 | Metric | Target | Condition |
 |---|---|---|
