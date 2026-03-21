@@ -101,6 +101,11 @@ Query latency under 20ms at 100K vectors on a mid-range developer laptop (conser
 
 ## 3. Full System Architecture
 
+> **Naming convention:** The PyPI distribution name is `rixdb`
+> (`pip install rixdb`). The Python module name is `rix` (`import rix`).
+> This is intentional — short import names reduce friction in daily use.
+> The diagram below uses `import rix` throughout.
+
 ```
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                            RIXDB LIBRARY BOUNDARY                                  ║

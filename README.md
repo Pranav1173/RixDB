@@ -35,7 +35,11 @@ RixDB is built for the specific case of embedding-based retrieval inside a singl
 
 ## Installation
 
-> **RixDB is not yet installable.** The package name `rix` is reserved on PyPI but contains only a placeholder. The sections below describe the planned installation experience once Phase A is complete.
+> **Package name vs import name:** The PyPI distribution name is `rixdb`
+> (what you type in `pip install`). The Python module name is `rix`
+> (what you type in `import rix`). This follows the same convention as
+> other libraries — `pip install Pillow` / `import PIL`,
+> `pip install scikit-learn` / `import sklearn`.
 
 ### Planned install (Phase E — production release)
 
