@@ -1084,7 +1084,7 @@ Every performance claim in this plan must be backed by a reproducible benchmark.
 
 ### CI Performance Gates
 
-Benchmarks run on every PR targeting main. A PR is blocked from merging if:
+After Phase B is complete and reference benchmarks have been established, CI performance gates will be enabled. At that point, benchmarks will run on every PR targeting `main`, and a PR will be blocked from merging if any of the following conditions hold:
 - Query latency P95 regresses more than 25% from the measured baseline on the 100K reference dataset
 - Recall@10 drops below 0.95 at default parameters
 - Cold load time exceeds 100ms for any dataset size
