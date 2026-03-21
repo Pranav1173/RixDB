@@ -857,7 +857,11 @@ The Python API should feel like it was designed for Python, not like a thin wrap
 │    Index.open(path) → Index                                              │
 │      path:    str      directory path containing existing index files    │
 │      Opens existing index. Reads metric and dim from manifest.           │
-│      Fails with IndexNotFound if path does not contain a valid index.    │
+│      Raises IndexNotFound (rix.IOError) if path does not exist or        │
+│      contains no index manifest.                                         │
+│      Raises CorruptIndex (rix.CorruptError) if files exist but the       │
+│      header magic or format version does not match — indicating a        │
+│      truncated, incompatible, or corrupted index.                        │
 │                                                                          │
 │    Index.open_or_create(dim, metric, path, params) → Index               │
 │      Opens if a valid index exists at path, creates one if not.          │
