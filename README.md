@@ -235,7 +235,7 @@ Requirements (planned): C++17 compiler (GCC 10+, Clang 12+, MSVC 2019+), CMake 3
 
 ```
 git clone https://github.com/Pranav1173/RixDB
-cd rixdb
+cd RixDB
 pip install -e ".[dev]"
 ```
 
