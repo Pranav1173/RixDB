@@ -35,12 +35,16 @@ RixDB is built for the specific case of embedding-based retrieval inside a singl
 
 ## Installation
 
-> **RixDB is not yet installable.** The package name `rix` is reserved on PyPI but contains only a placeholder. The sections below describe the planned installation experience once Phase A is complete.
+> **Package name vs import name:** The PyPI distribution name is `rixdb`
+> (what you type in `pip install`). The Python module name is `rix`
+> (what you type in `import rix`). This follows the same convention as
+> other libraries — `pip install Pillow` / `import PIL`,
+> `pip install scikit-learn` / `import sklearn`.
 
 ### Planned install (Phase E — production release)
 
 ```
-pip install rix
+pip install rixdb
 ```
 
 Pre-built wheels are planned for:
@@ -234,8 +238,8 @@ Full architecture documentation is in [`docs/architecture.md`](docs/architecture
 Requirements (planned): C++17 compiler (GCC 10+, Clang 12+, MSVC 2019+), CMake 3.21+, Python 3.11+.
 
 ```
-git clone https://github.com/Pranav1173/rixdb
-cd rixdb
+git clone https://github.com/Pranav1173/RixDB
+cd RixDB
 pip install -e ".[dev]"
 ```
 

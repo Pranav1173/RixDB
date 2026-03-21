@@ -100,6 +100,11 @@ Query latency under 20ms at 100K vectors on a mid-range developer laptop (conser
 
 ## 3. Full System Architecture
 
+> **Naming convention:** The PyPI distribution name is `rixdb`
+> (`pip install rixdb`). The Python module name is `rix` (`import rix`).
+> This is intentional — short import names reduce friction in daily use.
+> The diagram below uses `import rix` throughout.
+
 ```
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                            RIXDB LIBRARY BOUNDARY                                  ║
@@ -1237,8 +1242,8 @@ Build-time flags control which SIMD code paths are compiled into the binary. Run
 │    Requires: C++17 compiler, CMake 3.21+, Python dev headers             │
 │                                                                          │
 │  Installation:                                                           │
-│    pip install rix              # gets pre-built wheel                   │
-│    pip install rix --no-binary  # forces source build                    │
+│    pip install rixdb                      # gets pre-built wheel         │
+│    pip install rixdb --no-binary rixdb    # forces source build          │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -1441,7 +1446,7 @@ Deliverables:
 - Integration test with a real consumer application as the native_cpp backend
 - End-to-end retrieval test using rixdb backend on a real codebase
 
-Milestone: `pip install rix` works on all target platforms. End-to-end retrieval tested on a real codebase.
+Milestone: `pip install rixdb` works on all target platforms. End-to-end retrieval tested on a real codebase.
 
 ---
 
