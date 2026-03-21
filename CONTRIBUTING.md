@@ -42,7 +42,7 @@ Significant changes include:
 
 ### Read the architecture document first
 
-[`docs/architecture.md`](architecture.md) is the source of truth for every design decision in RixDB. Before proposing a change, understand why the current design is the way it is. Many design choices that look like bugs or oversights are intentional trade-offs documented there.
+[`docs/architecture.md`](../docs/architecture.md) is the source of truth for every design decision in RixDB. Before proposing a change, understand why the current design is the way it is. Many design choices that look like bugs or oversights are intentional trade-offs documented there.
 
 ---
 
@@ -71,8 +71,8 @@ Significant changes include:
 ### Clone and Build
 
 ```
-git clone https://github.com/Pranav1173/rixdb
-cd rixdb
+git clone https://github.com/Pranav1173/RixDB
+cd RixDB
 ```
 
 Install Python dependencies for development:

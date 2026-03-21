@@ -36,7 +36,7 @@ The following are explicitly out of scope because RixDB has no network layer:
 Report vulnerabilities privately via GitHub's Security Advisories:
 
 ```
-github.com/Pranav1173/rixdb → Security tab → Report a vulnerability
+github.com/Pranav1173/RixDB → Security tab → Report a vulnerability
 ```
 
 If you are unable to use GitHub's private reporting, email the maintainer directly. The email address is in the Git commit history.
