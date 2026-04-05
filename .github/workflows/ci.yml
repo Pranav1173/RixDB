@@ -25,10 +25,11 @@ jobs:
         run: pip install ruff black
 
       - name: Run ruff
-        run: ruff check python/ tests/python/ || true
+        run: ruff check python/ tests/python/
 
       - name: Run black check
-        run: black --check python/ tests/python/ || true
+        continue-on-error: true
+        run: black --check python/ tests/python/
 
   # ─── C++ build and test ──────────────────────────────────────────────────
   cpp-build:
