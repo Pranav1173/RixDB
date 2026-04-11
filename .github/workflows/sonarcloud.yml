@@ -25,11 +25,19 @@ jobs:
         with:
           python-version: "3.11"
 
+      # Support both pyproject.toml and requirements.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then
+            pip install -e ".[dev]"
+          elif [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            echo "No dependency file found"
+          fi
 
+      # Tests + coverage (safe execution)
       - name: Run tests with coverage
         run: |
           if [ -d "tests" ]; then
