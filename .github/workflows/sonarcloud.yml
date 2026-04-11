@@ -25,13 +25,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      # Optional (future-ready): install deps if present
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      # Optional (future-ready): run tests with coverage
       - name: Run tests with coverage
         run: |
           if [ -d "tests" ]; then
@@ -53,4 +51,5 @@ jobs:
             -Dsonar.sources=.
             -Dsonar.exclusions=placeholder/**,docs/**,**/*.md
             -Dsonar.python.version=3.11
+            -Dsonar.python.coverage.reportPaths=coverage.xml
             -Dsonar.qualitygate.wait=true

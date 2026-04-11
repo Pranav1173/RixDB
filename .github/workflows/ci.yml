@@ -11,7 +11,9 @@ jobs:
   python-checks:
     name: Python Lint & Format
     runs-on: ubuntu-latest
-    if: false  # Skip until Python code is added (Phase A)
+
+    # Run only if Python files exist
+    if: ${{ hashFiles('**/*.py') != '' }}
 
     steps:
       - name: Checkout
@@ -26,17 +28,20 @@ jobs:
         run: pip install ruff black
 
       - name: Run ruff
-        run: ruff check python/ tests/python/
+        run: ruff check .
 
       - name: Run black check
-        continue-on-error: true
-        run: black --check python/ tests/python/
+        # Allow formatting issues in PRs, enforce on main
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: black --check .
 
   # ─── C++ build and test ──────────────────────────────────────────────────
   cpp-build:
     name: C++ Build & Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    if: false  # Skip until Phase A — no C++ source yet
+
+    # Run only if CMake project exists
+    if: ${{ hashFiles('CMakeLists.txt') != '' }}
 
     strategy:
       fail-fast: false
@@ -63,7 +68,9 @@ jobs:
   python-tests:
     name: Python Tests
     runs-on: ubuntu-latest
-    if: false  # Skip until Phase A — no Python package yet
+
+    # Run only if test files exist
+    if: ${{ hashFiles('tests/**/*.py') != '' }}
 
     steps:
       - name: Checkout
@@ -75,7 +82,12 @@ jobs:
           python-version: "3.11"
 
       - name: Install package
-        run: pip install -e ".[dev]"
+        run: |
+          if [ -f pyproject.toml ]; then
+            pip install -e ".[dev]"
+          elif [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
 
       - name: Run pytest
-        run: pytest tests/python/ -v
+        run: pytest -v
