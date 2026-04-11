@@ -16,12 +16,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
         with:
           python-version: "3.11"
 
@@ -45,28 +45,22 @@ jobs:
             pytest --cov=. --cov-report=xml
           else
             echo "No tests directory, skipping tests"
-            cat > coverage.xml <<'EOF'
-            <?xml version="1.0" ?>
-            <coverage version="7.0.0" timestamp="0" lines-valid="0" lines-covered="0" line-rate="1" branches-valid="0" branches-covered="0" branch-rate="1" complexity="0">
-              <sources>
-                <source>.</source>
-              </sources>
-              <packages/>
-            </coverage>
-            EOF
+            # Do not generate a synthetic coverage.xml; omit coverage in Sonar scan when tests are absent
           fi
 
+      - name: Prepare SonarCloud args
+        run: |
+          ARGS='-Dsonar.projectKey=Pranav1173_RixDB -Dsonar.organization=pranav1173 -Dsonar.sources=. -Dsonar.exclusions=placeholder/**,docs/**,**/*.md -Dsonar.python.version=3.11 -Dsonar.qualitygate.wait=true'
+          # Only include coverage report when a real coverage.xml exists
+          if [ -f coverage.xml ]; then
+            ARGS="$ARGS -Dsonar.python.coverage.reportPaths=coverage.xml"
+          fi
+          echo "SONAR_ARGS=$ARGS" >> $GITHUB_ENV
+
       - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@v2
+        uses: SonarSource/sonarcloud-github-action@e44258b109568baa0df60ed515909fc6c72cba92
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
-          args: >
-            -Dsonar.projectKey=Pranav1173_RixDB
-            -Dsonar.organization=pranav1173
-            -Dsonar.sources=.
-            -Dsonar.exclusions=placeholder/**,docs/**,**/*.md
-            -Dsonar.python.version=3.11
-            -Dsonar.python.coverage.reportPaths=coverage.xml
-            -Dsonar.qualitygate.wait=true
+          args: ${{ env.SONAR_ARGS }}

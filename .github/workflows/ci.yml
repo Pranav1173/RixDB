@@ -17,10 +17,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
         with:
           python-version: "3.11"
 
@@ -50,7 +50,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Configure CMake
         run: cmake -B build -DRIX_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -66,15 +66,15 @@ jobs:
     name: Python Tests
     runs-on: ubuntu-latest
 
-    # Run only if test files exist
-    if: ${{ hashFiles('tests/**/*.py') != '' }}
+    # Run only if Python tests exist in the path this job executes
+    if: ${{ hashFiles('tests/python/**/*.py') != '' }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
         with:
           python-version: "3.11"
 

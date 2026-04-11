@@ -20,10 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
---- 
+---
 
-## [0.1.0] - 2026-04-11 
-### Added 
-- Initial repository structure 
-- CI/CD setup (GitHub Actions) 
+## [0.1.0.dev0] - 2026-04-11
+### Added
+- Initial repository structure
+- CI/CD setup (GitHub Actions)
 - SonarCloud integration

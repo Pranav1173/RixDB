@@ -1,7 +1,7 @@
 version: 2
 
 updates:
-  # 🔹 GitHub Actions (important for SHA pinning updates)
+  # 🔹 GitHub Actions updates
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
