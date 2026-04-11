@@ -11,6 +11,7 @@ jobs:
   python-checks:
     name: Python Lint & Format
     runs-on: ubuntu-latest
+    if: false  # Skip until Python code is added (Phase A)
 
     steps:
       - name: Checkout
@@ -35,8 +36,7 @@ jobs:
   cpp-build:
     name: C++ Build & Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # Skip until Phase A — no C++ source yet
-    if: false
+    if: false  # Skip until Phase A — no C++ source yet
 
     strategy:
       fail-fast: false
@@ -63,8 +63,7 @@ jobs:
   python-tests:
     name: Python Tests
     runs-on: ubuntu-latest
-    # Skip until Phase A — no Python package yet
-    if: false
+    if: false  # Skip until Phase A — no Python package yet
 
     steps:
       - name: Checkout

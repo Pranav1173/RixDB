@@ -11,17 +11,35 @@ jobs:
     name: SonarCloud Analysis
     runs-on: ubuntu-latest
 
+    # Run only on push OR same-repo PRs AND when SONAR_TOKEN exists
+    if: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.SONAR_TOKEN != '' }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Full history required for SonarCloud blame data
           fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      # Optional (future-ready): install deps if present
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      # Optional (future-ready): run tests with coverage
+      - name: Run tests with coverage
+        run: |
+          if [ -d "tests" ]; then
+            pip install pytest pytest-cov
+            pytest --cov=. --cov-report=xml
+          else
+            echo "No tests directory, skipping tests"
+          fi
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
@@ -35,3 +53,4 @@ jobs:
             -Dsonar.sources=.
             -Dsonar.exclusions=placeholder/**,docs/**,**/*.md
             -Dsonar.python.version=3.11
+            -Dsonar.qualitygate.wait=true

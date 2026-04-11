@@ -1,0 +1,50 @@
+version: 2
+
+updates:
+  # 🔹 GitHub Actions (important for SHA pinning updates)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "06:00"
+
+    open-pull-requests-limit: 5
+
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+
+    labels:
+      - "dependencies"
+      - "ci"
+
+    # Group all action updates into one PR (cleaner)
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # 🔹 Python dependencies (future-ready)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "06:00"
+
+    open-pull-requests-limit: 5
+
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+    labels:
+      - "dependencies"
+      - "python"
+
+    # Optional grouping
+    groups:
+      python-deps:
+        patterns:
+          - "*"
