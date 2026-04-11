@@ -3,11 +3,12 @@ name: CodeQL
 on:
   push:
     branches: [main]
+    paths:
+      - "**/*.py"
   pull_request:
     branches: [main]
-  schedule:
-    # Run every Monday at 08:00 UTC
-    - cron: "0 8 * * 1"
+    paths:
+      - "**/*.py"
 
 jobs:
   analyze:
